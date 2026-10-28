@@ -1,0 +1,4 @@
+# Real OCR. Also needs the Tesseract binary (apt install tesseract-ocr); the Dockerfile installs both.
+pytesseract==0.3.13
+opencv-python-headless==4.10.0.84
+numpy==2.1.3

@@ -1,16 +1,27 @@
+# Render Blueprint (for NEW setups). If you already have a backend service on Render,
+# update that service in the dashboard instead (see DEPLOY.md) so its URL stays the same.
 services:
   - type: web
     name: metricheck-api
-    runtime: python
+    runtime: docker                       # Docker image includes Tesseract, so real OCR works
     rootDir: backend
+    dockerfilePath: ./backend/Dockerfile  # relative to the repo root
+    dockerContext: ./backend              # relative to the repo root
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: CORS_ORIGINS
-        sync: false
+        sync: false                       # e.g. https://metricheck-ai.vercel.app
+      - key: CORS_ORIGIN_REGEX
+        sync: false                       # optional, for Vercel preview URLs (see DEPLOY.md)
       - key: MAX_UPLOAD_MB
         value: "8"
-      - key: PYTHON_VERSION
-        value: "3.12.3"
+      - key: ADMIN_TOKEN
+        sync: false                       # optional; if set, rule changes require this token
+      - key: DATABASE_URL
+        fromDatabase:
+          name: metricheck-db
+          property: connectionString
+databases:
+  - name: metricheck-db
+    plan: free                            # Render free Postgres expires 30 days after creation

@@ -7,7 +7,9 @@ from app.rules import evaluate, compare_listing
 from app.demo_data import SAMPLES
 c = TestClient(app)
 
-def test_health(): assert c.get("/api/health").json() == {"status": "ok"}
+def test_health():
+    h = c.get("/api/health").json()
+    assert h["status"] == "ok" and h["storage"] in ("sqlite", "postgresql") and isinstance(h["ocr_available"], bool)
 
 def test_demo_pass():
     r = c.post("/api/demo/scan/demo-pass").json()
@@ -41,8 +43,9 @@ def test_csv_and_404():
 
 def test_review_persisted_and_validated():
     sid = c.post("/api/demo/scan/demo-mismatch").json()["id"]
-    assert c.post(f"/api/scans/{sid}/reviews", json={"check": "x", "decision": "bogus"}).status_code == 422
-    assert c.post(f"/api/scans/{sid}/reviews", json={"check": "x", "decision": "dismiss", "note": "n"}).status_code == 201
+    key = next(x["requirement"] for x in c.get(f"/api/scans/{sid}").json()["checks"] if x["result"] != "Passed")
+    assert c.post(f"/api/scans/{sid}/reviews", json={"check": key, "decision": "bogus"}).status_code == 422
+    assert c.post(f"/api/scans/{sid}/reviews", json={"check": key, "decision": "dismiss", "note": "n"}).status_code == 201
     assert len(c.get(f"/api/scans/{sid}").json()["reviews"]) == 1
 
 def test_cors_header_for_allowed_origin():
