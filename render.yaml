@@ -4,7 +4,6 @@ services:
   - type: web
     name: metricheck-api
     runtime: docker                       # Docker image includes Tesseract, so real OCR works
-    rootDir: backend
     dockerfilePath: ./backend/Dockerfile  # relative to the repo root
     dockerContext: ./backend              # relative to the repo root
     plan: free
